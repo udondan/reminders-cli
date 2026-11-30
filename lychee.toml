@@ -15,3 +15,8 @@ exclude_path = [
   ".build",
   ".claude",
 ]
+
+exclude = [
+  # Files of this repository on main: a file added in the same pull request only resolves once merged.
+  '^https://github\.com/udondan/reminders-cli/blob/main/',
+]

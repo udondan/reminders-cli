@@ -765,6 +765,13 @@ Install the Claude Code plugin with `claude plugin marketplace add udondan/skill
 directly from [skills/reminders-cli/SKILL.md](skills/reminders-cli/SKILL.md). Agents should always
 pass `--format json` and act on reminders by their stable ID, never by title.
 
+## Security and contributing
+
+Report vulnerabilities privately as described in
+[SECURITY.md](https://github.com/udondan/reminders-cli/blob/main/SECURITY.md), which also explains
+what the tool can access. Setup, tests and commit rules for changes are in
+[CONTRIBUTING.md](https://github.com/udondan/reminders-cli/blob/main/CONTRIBUTING.md).
+
 ## Disclaimer
 
 This is an unofficial, independent open-source project and is not affiliated with or endorsed by

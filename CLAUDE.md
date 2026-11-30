@@ -1,30 +1,12 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first: its rules for setup, tests and commits apply to agents too.
+
+@CONTRIBUTING.md
 
 ## What this is
 
 `reminders-cli` is a macOS command-line tool for interacting with Reminders.app via EventKit, built with Swift Package Manager and Apple's `swift-argument-parser`.
-
-## Commands
-
-- Build (debug): `swift build`
-- Build matching CI exactly: `swift build -Xswiftc -warnings-as-errors`
-- Run all tests: `swift test` (or `swift test -Xswiftc -warnings-as-errors` to match CI)
-- Run a single test: `swift test --filter RemindersTests.NaturalLanguageTests/testTomorrow` (filter format is `<Target>.<TestCase>/<testMethod>`, method optional)
-- Release build (universal arm64/x86_64 binary): `make build-release`
-- Full release package (tarball + shasums, as used for GitHub releases): `make package`
-- Clean build artifacts: `make clean`
-- Run locally without installing: `swift run reminders <subcommand> ...`
-- Lint (as `.github/workflows/lint.yml` does): `swiftlint lint --strict`, `markdownlint-cli2`, `lychee --config lychee.toml README.md CLAUDE.md 'skills/**/*.md'`, `checkmake Makefile`, `yamllint --strict .`, `actionlint`, `git ls-files -z '*.sh' | xargs -0 shellcheck`, `git ls-files -z '*.json' '*.resolved' | xargs -0 -n1 jq empty`
-
-Besides `-warnings-as-errors` on both library targets (applied in `Package.swift` and again explicitly in CI), `.github/workflows/lint.yml` lints every file type in one job per linter, all blocking: Swift with SwiftLint (`.swiftlint.yml`), Markdown with markdownlint-cli2 (`.markdownlint-cli2.yaml`) and its links with lychee (`lychee.toml`), the `Makefile` with checkmake, YAML with yamllint (`.yamllint.yml`), workflows with actionlint, shell scripts with shellcheck, and JSON syntax with jq. `CHANGELOG.md` is excluded, since release-please generates it. The linters' versions are in `mise.toml`, where Renovate updates them. Fix a finding rather than disabling its rule; a rule is only disabled or tuned in the config where it conflicts with a deliberate project pattern, with the reason next to it, and a single exception is a `// swiftlint:disable:next <rule>` with a comment saying why.
-
-The `qlty` job in the same workflow runs `qlty check --all` with the security plugins enabled in `.qlty/qlty.toml` (zizmor and checkov for the workflows, trivy for misconfigurations and secrets, gitleaks and trufflehog for secrets, ripgrep for `TODO`/`NOTE`/`FIXME` comments; the linters above aren't repeated there) and fails a PR that adds code smells (complexity, duplication) compared to `main`. Vulnerable dependencies in `Package.resolved` aren't checked there: GitHub's dependency graph reads it and reports them as Dependabot alerts, which don't fail pull requests. Run `qlty check --all` and `qlty smells --all` locally before opening a PR. Split code that trips a smell rather than suppressing it; a finding that's intentional is ignored in `qlty.toml` with a `[[triage]]` entry narrowed to the rule and file, with the reason next to it. A `TODO`/`NOTE` comment for open work needs a GitHub issue: reference it in the comment (`// TODO(#124): ...`) and in its triage entry, and link the code lines from the issue. Don't reword such a comment to get past the check.
-
-Coverage on Codecov combines two sources: the unit tests, and an instrumented build that the `live-test` job in `.github/workflows/mr-test.yml` runs through `.github/scripts/live-test/live-test.sh` against a real store on a runner. The `upload-coverage` job merges both into one upload, so code that needs the EventKit store (the `Reminders` methods and the subcommands' `run()`) is covered by extending `live-test.sh` on its throwaway lists, not by unit tests.
-
-In `mr-test.yml` every job waits for boarding-gate (the `Queue` job) and fails if it failed, so nothing runs in parallel while another run holds the turn. On pull requests, `build` only runs if the `changes` job (`dorny/paths-filter`) found a changed code or build file (add new files the build or tests depend on to its filter), and `live-test` only runs after `build` passed. Pushes to main always run them. `skill-docs` and the linters of `lint.yml` run on every pull request.
 
 ## Architecture
 
@@ -60,8 +42,8 @@ Reminder items are looked up only by their stable `calendarItemExternalIdentifie
 
 ## Release process
 
-Releases are automated via [release-please](https://github.com/googleapis/release-please): merges to `main` accumulate into a release PR (version bump driven by Conventional Commits, tracked in `version.txt`/`.release-please-manifest.json`/`release-please-config.json`). The release PR is never merged when it is opened: `.github/workflows/release-automerge-weekly.yml` squash-merges it every Sunday at 18:00 UTC if its checks pass (run it via `workflow_dispatch`, or merge the PR by hand, to release earlier). Merging that PR tags the commit and creates a **draft** GitHub Release. The same `release-please.yml` run then calls `.github/workflows/publish.yml` as a reusable workflow, which checks out the release commit, runs `make package` to build the universal release binary/tarball, attaches `reminders.tar.gz` to the draft, publishes the release, and pushes an updated formula to the `udondan/homebrew-software` tap (`brew install udondan/software/reminders-cli`).
+Merging the release PR of release-please tags the commit and creates a **draft** GitHub Release. The same `release-please.yml` run then calls `.github/workflows/publish.yml` as a reusable workflow, which checks out the release commit, runs `make package` to build the universal release binary/tarball, attaches `reminders.tar.gz` to the draft, publishes the release, and pushes an updated formula to the `udondan/homebrew-software` tap (`brew install udondan/software/reminders-cli`). To release before the weekly auto-merge of `.github/workflows/automerge-schedule.yml`, run it via `workflow_dispatch` or merge the release PR by hand.
 
 The release must stay a draft until the tarball is attached: this repository has GitHub's immutable releases enabled, so assets cannot be added to a release after it is published, and the tag name of a published release can never be reused. Draft releases do not trigger `release` workflow events, which is why publishing is chained from the release-please workflow instead of listening for a release event. `force-tag-creation` must stay enabled together with `draft`: a draft release has no tag, and without the tag release-please cannot find the release it just created, treats the repository as unreleased, and opens another release PR for the same version on every run. If the publish job fails, leave the draft in place and re-run `publish.yml` via `workflow_dispatch` with the draft's tag and the release commit; re-running release-please does not recreate an existing release.
 
-The CLI's `--version` output is backed by `Sources/RemindersLibrary/Version.swift`, which release-please keeps in sync with `version.txt` via an `extra-files` generic updater — don't hand-edit the version in either file outside of a release-please PR.
+The CLI's `--version` output comes from `Sources/RemindersLibrary/Version.swift`, which release-please updates through `extra-files` in `release-please-config.json`, together with the version in `.claude-plugin/plugin.json`.
