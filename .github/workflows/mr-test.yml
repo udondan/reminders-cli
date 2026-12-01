@@ -55,7 +55,6 @@ jobs:
       markdown: ${{ steps.filter.outputs.markdown }}
       markdown-links: ${{ steps.filter.outputs.markdown-links }}
       swift: ${{ steps.filter.outputs.swift }}
-      makefile: ${{ steps.filter.outputs.makefile }}
       yaml: ${{ steps.filter.outputs.yaml }}
       actions: ${{ steps.filter.outputs.actions }}
       shell: ${{ steps.filter.outputs.shell }}
@@ -73,7 +72,8 @@ jobs:
               - Tests/**
               - .github/scripts/live-test/**
               - .github/workflows/mr-test.yml
-              - Makefile
+              - mise.toml
+              - scripts/**
               - Package.swift
               - Package.resolved
             # Each linter runs when its files, its config, its version in mise.toml or lint.yml change.
@@ -96,10 +96,6 @@ jobs:
             swift:
               - '**/*.swift'
               - .swiftlint.yml
-              - mise.toml
-              - .github/workflows/lint.yml
-            makefile:
-              - Makefile
               - mise.toml
               - .github/workflows/lint.yml
             yaml:
@@ -159,8 +155,16 @@ jobs:
           path: lcov-unit.info
           if-no-files-found: error
 
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          install: false
+          cache: false
+
       - name: Package
-        run: make package
+        run: mise run package
+        env:
+          # The job needs none of the linters of mise.toml.
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
 
   # The unit tests can't reach the EventKit store I/O; the live test runs it. Both coverage reports
   # go to Codecov in one upload, so Codecov computes its status once, from the merged data.
@@ -342,7 +346,6 @@ jobs:
       markdown: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.markdown == 'true' }}
       markdown-links: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.markdown-links == 'true' }}
       swift: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.swift == 'true' }}
-      makefile: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.makefile == 'true' }}
       yaml: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.yaml == 'true' }}
       actions: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.actions == 'true' }}
       shell: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.shell == 'true' }}

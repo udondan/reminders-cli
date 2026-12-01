@@ -2,11 +2,11 @@
 
 ## Setup
 
-You need macOS 14 or later with a recent Xcode. For the linters, `mise install` installs the versions of `mise.toml` that CI uses (needs [mise](https://mise.jdx.dev)). [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2), [qlty](https://docs.qlty.sh/cli/quickstart) and `jq` are installed on their own.
+You need macOS 14 or later with a recent Xcode. The build tasks run with [mise](https://mise.jdx.dev) (`mise tasks` lists them). For the linters, `mise install` installs the versions of `mise.toml` that CI uses. [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2), [qlty](https://docs.qlty.sh/cli/quickstart) and `jq` are installed on their own.
 
 ```sh
 swift build -Xswiftc -warnings-as-errors
-make test
+mise run test
 ```
 
 Both library targets build with `-warnings-as-errors` (set in `Package.swift`), and CI passes the flag again, so a warning fails the build.
@@ -14,13 +14,13 @@ Both library targets build with `-warnings-as-errors` (set in `Package.swift`), 
 Other commands:
 
 - `swift run reminders <subcommand> ...` runs the CLI without installing it.
-- `make build-release` builds the universal arm64/x86_64 binary.
-- `make package` builds the release tarball as published on GitHub.
-- `make clean` removes build output.
+- `mise run build-release` builds the universal arm64/x86_64 binary.
+- `mise run package` builds the release tarball as published on GitHub.
+- `mise run clean` removes build output.
 
 ## Tests
 
-`make test` runs the unit tests (`swift test -Xswiftc -warnings-as-errors`). Run a single test with a filter of the form `<Target>.<TestCase>/<testMethod>`, where the method is optional:
+`mise run test` runs the unit tests (`swift test -Xswiftc -warnings-as-errors`). Run a single test with a filter of the form `<Target>.<TestCase>/<testMethod>`, where the method is optional:
 
 ```sh
 swift test --filter RemindersTests.NaturalLanguageTests/testTomorrow
@@ -53,7 +53,6 @@ CI runs one job per linter, all blocking. Run them locally before you open a pul
 swiftlint lint --strict
 markdownlint-cli2
 lychee --config lychee.toml README.md CLAUDE.md 'skills/**/*.md'
-checkmake Makefile
 yamllint --strict .
 actionlint
 git ls-files -z '*.sh' | xargs -0 shellcheck
