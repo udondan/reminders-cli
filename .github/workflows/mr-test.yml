@@ -82,9 +82,11 @@ jobs:
               - '**/*.swift'
               - Package.resolved
               - .github/workflows/codeql.yml
+              - .github/scripts/check-codeql-results.sh
             codeql-actions:
               - .github/workflows/**
               - .github/actions/**
+              - .github/scripts/check-codeql-results.sh
             # Each linter runs when its files, its config, its version in mise.toml or lint.yml change.
             skill:
               - skills/reminders-cli/SKILL.md

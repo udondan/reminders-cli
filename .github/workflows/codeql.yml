@@ -45,6 +45,11 @@ jobs:
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:swift
+          output: ${{ runner.temp }}/codeql-results
+
+      # The analysis succeeds whatever it finds, so fail on the alerts that block the merge here.
+      - name: Check results
+        run: .github/scripts/check-codeql-results.sh "$RUNNER_TEMP/codeql-results"
 
   actions:
     name: Analyze (actions)
@@ -66,3 +71,8 @@ jobs:
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:actions
+          output: ${{ runner.temp }}/codeql-results
+
+      # The analysis succeeds whatever it finds, so fail on the alerts that block the merge here.
+      - name: Check results
+        run: .github/scripts/check-codeql-results.sh "$RUNNER_TEMP/codeql-results"
