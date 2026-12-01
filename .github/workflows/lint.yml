@@ -3,7 +3,41 @@ name: Lint
 
 on:
   # Called by mr-test.yml, so its required job covers the linters too.
+  # Each input runs one linter. mr-test.yml turns off those whose files the pull request doesn't change.
   workflow_call:
+    inputs:
+      markdown:
+        description: Run the markdown job
+        type: boolean
+        default: true
+      markdown-links:
+        description: Run the markdown-links job
+        type: boolean
+        default: true
+      swift:
+        description: Run the swift job
+        type: boolean
+        default: true
+      makefile:
+        description: Run the makefile job
+        type: boolean
+        default: true
+      yaml:
+        description: Run the yaml job
+        type: boolean
+        default: true
+      actions:
+        description: Run the actions job
+        type: boolean
+        default: true
+      shell:
+        description: Run the shell job
+        type: boolean
+        default: true
+      json:
+        description: Run the json job
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -12,6 +46,7 @@ permissions:
 # Renovate updates them, and each job installs only the ones it runs.
 jobs:
   markdown:
+    if: inputs.markdown
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -22,6 +57,7 @@ jobs:
       - uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
 
   markdown-links:
+    if: inputs.markdown-links
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -46,6 +82,7 @@ jobs:
         run: lychee --config lychee.toml --no-progress README.md CLAUDE.md 'skills/**/*.md'
 
   swift:
+    if: inputs.swift
     # The Linux build of SwiftLint links against libxml2.so.2, which Ubuntu
     # 26.04 (now ubuntu-latest) no longer ships.
     runs-on: ubuntu-24.04
@@ -62,6 +99,7 @@ jobs:
         run: swiftlint lint --strict --reporter github-actions-logging
 
   makefile:
+    if: inputs.makefile
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -76,6 +114,7 @@ jobs:
         run: checkmake Makefile
 
   yaml:
+    if: inputs.yaml
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -91,6 +130,7 @@ jobs:
         run: yamllint --strict --format github .
 
   actions:
+    if: inputs.actions
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -106,6 +146,7 @@ jobs:
         run: actionlint
 
   shell:
+    if: inputs.shell
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -120,6 +161,7 @@ jobs:
         run: git ls-files -z '*.sh' | xargs -0 shellcheck
 
   json:
+    if: inputs.json
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
