@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.webp">
-  <img alt="reminders-cli: Apple Reminders. In your terminal." src="docs/banner-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/udondan/reminders-cli/main/docs/banner-dark.webp">
+  <img alt="reminders-cli: Apple Reminders. In your terminal." src="https://raw.githubusercontent.com/udondan/reminders-cli/main/docs/banner-light.webp">
 </picture>
 
 [![Release](https://img.shields.io/github/v/release/udondan/reminders-cli)][latest]
@@ -26,7 +26,7 @@ This project builds on [keith/reminders-cli](https://github.com/keith/reminders-
 Keith Smiley and its contributors for the original work. It adds features such as JSON output with
 structured errors, pretty output, batch operations, repeating reminders, `today`/`overdue`/`upcoming`
 shortcuts, `postpone`, list management and a `doctor` command for access problems. See the
-[changelog](CHANGELOG.md) for details.
+[changelog](https://github.com/udondan/reminders-cli/blob/main/CHANGELOG.md) for details.
 
 ## Usage
 
@@ -762,7 +762,7 @@ cp .build/apple/Products/Release/reminders /usr/local/bin/reminders
 
 Install the Claude Code plugin with `claude plugin marketplace add udondan/skills` followed by
 `claude plugin install reminders-cli@udondan`. Other agent frameworks can load the skill file
-directly from [skills/reminders-cli/SKILL.md](skills/reminders-cli/SKILL.md). Agents should always
+directly from [skills/reminders-cli/SKILL.md](https://github.com/udondan/reminders-cli/blob/main/skills/reminders-cli/SKILL.md). Agents should always
 pass `--format json` and act on reminders by their stable ID, never by title.
 
 ## Security and contributing
