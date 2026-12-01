@@ -52,6 +52,8 @@ jobs:
     outputs:
       code: ${{ steps.filter.outputs.code }}
       skill: ${{ steps.filter.outputs.skill }}
+      codeql-swift: ${{ steps.filter.outputs.codeql-swift }}
+      codeql-actions: ${{ steps.filter.outputs.codeql-actions }}
       markdown: ${{ steps.filter.outputs.markdown }}
       markdown-links: ${{ steps.filter.outputs.markdown-links }}
       swift: ${{ steps.filter.outputs.swift }}
@@ -76,6 +78,13 @@ jobs:
               - scripts/**
               - Package.swift
               - Package.resolved
+            codeql-swift:
+              - '**/*.swift'
+              - Package.resolved
+              - .github/workflows/codeql.yml
+            codeql-actions:
+              - .github/workflows/**
+              - .github/actions/**
             # Each linter runs when its files, its config, its version in mise.toml or lint.yml change.
             skill:
               - skills/reminders-cli/SKILL.md
@@ -353,9 +362,25 @@ jobs:
     permissions:
       contents: read
 
+  # Each analysis only runs if its files changed, like the linters.
+  codeql:
+    needs: [boarding-gate, changes]
+    # Skip it if boarding-gate or changes failed, see the lint job.
+    if: >-
+      ${{ !cancelled()
+      && needs.boarding-gate.result != 'failure' && needs.boarding-gate.result != 'cancelled'
+      && needs.changes.result != 'failure' && needs.changes.result != 'cancelled' }}
+    uses: $/.github/workflows/codeql.yml
+    with:
+      swift: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.codeql-swift == 'true' }}
+      actions: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.codeql-actions == 'true' }}
+    permissions:
+      contents: read
+      security-events: write # upload the results
+
   # The only test check the ruleset requires, whatever jobs are added later.
   required:
-    needs: [boarding-gate, changes, build, upload-coverage, coverage, live-test, skill-docs, lint]
+    needs: [boarding-gate, changes, build, upload-coverage, coverage, live-test, skill-docs, lint, codeql]
     if: always()
     runs-on: ubuntu-latest
     permissions: {}
