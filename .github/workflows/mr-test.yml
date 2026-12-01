@@ -34,7 +34,8 @@ jobs:
     secrets:
       update-token: ${{ secrets.OVERRIDE_TOKEN }}
 
-  # The build and the live test only run if code or build config changed.
+  # Which files the pull request changes. The build and the live test only run
+  # if code or build config changed, each linter only if its files changed.
   # Skipped outside of pull requests, so pushes to main always run them. Waits
   # for boarding-gate like everything else: while another run holds the turn,
   # this one likely needs a rebase anyway.
@@ -50,6 +51,15 @@ jobs:
       pull-requests: read # paths-filter lists the PR's files via the API
     outputs:
       code: ${{ steps.filter.outputs.code }}
+      skill: ${{ steps.filter.outputs.skill }}
+      markdown: ${{ steps.filter.outputs.markdown }}
+      markdown-links: ${{ steps.filter.outputs.markdown-links }}
+      swift: ${{ steps.filter.outputs.swift }}
+      makefile: ${{ steps.filter.outputs.makefile }}
+      yaml: ${{ steps.filter.outputs.yaml }}
+      actions: ${{ steps.filter.outputs.actions }}
+      shell: ${{ steps.filter.outputs.shell }}
+      json: ${{ steps.filter.outputs.json }}
     steps:
       - name: Check turn
         if: needs.boarding-gate.result == 'failure' || needs.boarding-gate.result == 'cancelled'
@@ -66,6 +76,48 @@ jobs:
               - Makefile
               - Package.swift
               - Package.resolved
+            # Each linter runs when its files, its config, its version in mise.toml or lint.yml change.
+            skill:
+              - skills/reminders-cli/SKILL.md
+              - Sources/RemindersLibrary/EKReminder+Encodable.swift
+              - .github/scripts/check-skill-json-fields.sh
+              - .github/workflows/mr-test.yml
+            markdown:
+              - '**/*.md'
+              - .markdownlint-cli2.yaml
+              - .github/workflows/lint.yml
+            markdown-links:
+              - README.md
+              - CLAUDE.md
+              - skills/**/*.md
+              - lychee.toml
+              - mise.toml
+              - .github/workflows/lint.yml
+            swift:
+              - '**/*.swift'
+              - .swiftlint.yml
+              - mise.toml
+              - .github/workflows/lint.yml
+            makefile:
+              - Makefile
+              - mise.toml
+              - .github/workflows/lint.yml
+            yaml:
+              - '**/*.yml'
+              - '**/*.yaml'
+              - mise.toml
+            actions:
+              - .github/workflows/**
+              - .github/actionlint.yaml
+              - mise.toml
+            shell:
+              - '**/*.sh'
+              - mise.toml
+              - .github/workflows/lint.yml
+            json:
+              - '**/*.json'
+              - '**/*.resolved'
+              - .github/workflows/lint.yml
 
   build:
     needs: [boarding-gate, changes]
@@ -258,9 +310,10 @@ jobs:
           if-no-files-found: error
 
   skill-docs:
-    needs: boarding-gate
-    # Fail instead of skip if boarding-gate failed, see the changes job.
-    if: ${{ !cancelled() }}
+    needs: [boarding-gate, changes]
+    # Fail instead of skip if boarding-gate failed, see the changes job. Skip it if neither the skill
+    # nor the JSON keys changed.
+    if: ${{ !cancelled() && (needs.changes.result == 'skipped' || (needs.changes.result == 'success' && needs.changes.outputs.skill == 'true')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -276,11 +329,24 @@ jobs:
         run: bash .github/scripts/check-skill-json-fields.sh
 
   lint:
-    needs: boarding-gate
+    needs: [boarding-gate, changes]
     # A reusable workflow can't fail in a first step: skip it instead if
-    # boarding-gate failed, the required job then fails on that result.
-    if: ${{ !cancelled() && needs.boarding-gate.result != 'failure' && needs.boarding-gate.result != 'cancelled' }}
+    # boarding-gate or changes failed, the required job then fails on that result.
+    # Each linter only runs if its files changed; qlty always runs.
+    if: >-
+      ${{ !cancelled()
+      && needs.boarding-gate.result != 'failure' && needs.boarding-gate.result != 'cancelled'
+      && needs.changes.result != 'failure' && needs.changes.result != 'cancelled' }}
     uses: $/.github/workflows/lint.yml
+    with:
+      markdown: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.markdown == 'true' }}
+      markdown-links: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.markdown-links == 'true' }}
+      swift: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.swift == 'true' }}
+      makefile: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.makefile == 'true' }}
+      yaml: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.yaml == 'true' }}
+      actions: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.actions == 'true' }}
+      shell: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.shell == 'true' }}
+      json: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.json == 'true' }}
     permissions:
       contents: read
 
