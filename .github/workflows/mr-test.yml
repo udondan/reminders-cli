@@ -108,6 +108,7 @@ jobs:
               - mise.toml
             actions:
               - .github/workflows/**
+              - .github/actionlint.yaml
               - mise.toml
             shell:
               - '**/*.sh'
