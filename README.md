@@ -750,11 +750,11 @@ rm reminders.tar.gz
 
 ### Building manually
 
-This requires a recent Xcode installation.
+This requires a recent Xcode installation and [mise](https://mise.jdx.dev).
 
 ```console
 cd reminders-cli
-make build-release
+mise run build-release
 cp .build/apple/Products/Release/reminders /usr/local/bin/reminders
 ```
 
