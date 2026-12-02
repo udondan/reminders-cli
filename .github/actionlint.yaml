@@ -4,7 +4,7 @@
 paths:
   .github/workflows/mr-test.yml:
     ignore:
-      - 'reusable workflow call "\$/\.github/workflows/lint\.yml"'
+      - 'reusable workflow call "\$/\.github/workflows/(lint|codeql)\.yml"'
   .github/workflows/release-please.yml:
     ignore:
       - 'reusable workflow call "\$/\.github/workflows/publish\.yml"'
