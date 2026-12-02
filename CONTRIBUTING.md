@@ -52,7 +52,7 @@ CI runs one job per linter, all blocking. Run them locally before you open a pul
 ```sh
 swiftlint lint --strict
 markdownlint-cli2
-lychee --config lychee.toml README.md CLAUDE.md 'skills/**/*.md'
+lychee --config lychee.toml README.md AGENTS.md 'skills/**/*.md'
 yamllint --strict .
 actionlint
 git ls-files -z '*.sh' | xargs -0 shellcheck

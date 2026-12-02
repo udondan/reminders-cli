@@ -8,7 +8,7 @@ excluded:
 
 disabled_rules:
   # Business logic lives in Reminders.swift and the subcommands in CLI.swift by design (see
-  # CLAUDE.md), and test cases group every test of one area in a single class.
+  # AGENTS.md), and test cases group every test of one area in a single class.
   - file_length
   - type_body_length
   # The testable free functions (configureNewReminder, applyEdit, ...) take each option as its own

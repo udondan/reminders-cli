@@ -75,7 +75,7 @@ jobs:
         env:
           # Authenticated requests to GitHub links are not rate limited as quickly.
           GITHUB_TOKEN: ${{ github.token }}
-        run: lychee --config lychee.toml --no-progress README.md CLAUDE.md 'skills/**/*.md'
+        run: lychee --config lychee.toml --no-progress README.md AGENTS.md 'skills/**/*.md'
 
   swift:
     if: inputs.swift
