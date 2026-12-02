@@ -1,0 +1,28 @@
+[tools]
+# Linters of lint.yml. Each lint job installs only the ones it runs.
+actionlint = "1.7.12"
+lychee = "0.24.2"
+"pypi:yamllint" = "1.38.0"
+# The runner's own shellcheck is older and reports differently.
+shellcheck = "0.11.0"
+swiftlint = "0.65.1"
+
+[tasks.build-release]
+description = "Build the universal arm64/x86_64 release binary"
+run = "swift build --configuration release --arch arm64 --arch x86_64"
+
+[tasks.test]
+description = "Run the unit tests with warnings as errors"
+run = "swift test -Xswiftc -warnings-as-errors"
+
+[tasks.package]
+description = "Build the release tarball reminders.tar.gz as published on GitHub"
+depends = ["build-release"]
+run = "scripts/package.sh"
+
+[tasks.clean]
+description = "Remove the release tarball and the build output"
+run = [
+  "rm -f reminders reminders.tar.gz _reminders",
+  "swift package clean",
+]
