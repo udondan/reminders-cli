@@ -99,7 +99,7 @@ jobs:
               - .github/workflows/lint.yml
             markdown-links:
               - README.md
-              - CLAUDE.md
+              - AGENTS.md
               - skills/**/*.md
               - lychee.toml
               - mise.toml

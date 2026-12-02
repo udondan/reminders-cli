@@ -89,7 +89,7 @@ name = "trufflehog"
 name = "ripgrep"
 
 # The tag and ref inputs of the manual dispatch are the documented way to re-run a
-# failed publish of a draft release (see "Release process" in CLAUDE.md).
+# failed publish of a draft release (see "Release process" in AGENTS.md).
 [[triage]]
 match.rules = ["checkov:CKV_GHA_7"]
 match.file_patterns = [".github/workflows/publish.yml"]
