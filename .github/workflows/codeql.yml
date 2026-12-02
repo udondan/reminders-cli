@@ -2,7 +2,7 @@
 name: CodeQL
 
 on:
-  # Called by mr-test.yml, so its required job covers the analyses too. A skipped analysis passes like
+  # Called by test.yml, so its required job covers the analyses too. A skipped analysis passes like
   # any skipped job there, a failed one fails the required job.
   workflow_call:
     inputs:
