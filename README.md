@@ -5,7 +5,7 @@
 
 [![Release](https://img.shields.io/github/v/release/udondan/reminders-cli)][latest]
 [![Homebrew](https://img.shields.io/badge/homebrew-udondan%2Fsoftware%2Freminders--cli-orange)][tap]
-[![CI](https://github.com/udondan/reminders-cli/actions/workflows/mr-test.yml/badge.svg?branch=main)][ci]
+[![Test](https://github.com/udondan/reminders-cli/actions/workflows/test.yml/badge.svg?branch=main)][test]
 [![codecov](https://codecov.io/gh/udondan/reminders-cli/graph/badge.svg)][codecov]
 [![Maintainability](https://qlty.sh/gh/udondan/projects/reminders-cli/maintainability.svg)][qlty]
 [![License](https://img.shields.io/github/license/udondan/reminders-cli)][license]
@@ -782,7 +782,7 @@ any time.
 
 [latest]: https://github.com/udondan/reminders-cli/releases/latest
 [tap]: https://github.com/udondan/homebrew-software
-[ci]: https://github.com/udondan/reminders-cli/actions/workflows/mr-test.yml
+[test]: https://github.com/udondan/reminders-cli/actions/workflows/test.yml
 [codecov]: https://codecov.io/gh/udondan/reminders-cli
 [qlty]: https://qlty.sh/gh/udondan/projects/reminders-cli
 [license]: https://github.com/udondan/reminders-cli/blob/main/LICENSE

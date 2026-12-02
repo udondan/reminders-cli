@@ -73,7 +73,7 @@ jobs:
               - Sources/**
               - Tests/**
               - .github/scripts/live-test/**
-              - .github/workflows/mr-test.yml
+              - .github/workflows/test.yml
               - mise.toml
               - scripts/**
               - Package.swift
@@ -92,7 +92,7 @@ jobs:
               - skills/reminders-cli/SKILL.md
               - Sources/RemindersLibrary/EKReminder+Encodable.swift
               - .github/scripts/check-skill-json-fields.sh
-              - .github/workflows/mr-test.yml
+              - .github/workflows/test.yml
             markdown:
               - '**/*.md'
               - .markdownlint-cli2.yaml

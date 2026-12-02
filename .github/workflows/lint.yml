@@ -2,8 +2,8 @@
 name: Lint
 
 on:
-  # Called by mr-test.yml, so its required job covers the linters too.
-  # Each input runs one linter. mr-test.yml turns off those whose files the pull request doesn't change.
+  # Called by test.yml, so its required job covers the linters too.
+  # Each input runs one linter. test.yml turns off those whose files the pull request doesn't change.
   workflow_call:
     inputs:
       markdown:
