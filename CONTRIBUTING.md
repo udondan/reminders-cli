@@ -69,7 +69,7 @@ A `TODO` or `NOTE` comment for open work needs a GitHub issue. Reference it in t
 
 ## CI
 
-The Test workflow (`.github/workflows/test.yml`) runs one pull request at a time. On pull requests, the build, unit tests and live test only run when a code or build file changed, as listed in the filter of its `changes` job. When you add a file that the build or the tests depend on, add it to that filter. The skill check, each linter (`lint.yml`) and each CodeQL analysis (`codeql.yml`) also run only when their files changed. The `required` job sums up all of them: a skipped job passes, a failed one fails it.
+The Test workflow (`.github/workflows/test.yml`) runs one pull request at a time. On pull requests, the build, unit tests and live test only run when a code or build file changed, as listed in the filter of its `changes` job. When you add a file that the build or the tests depend on, add it to that filter. The skill check, each linter (`lint.yml`) and each CodeQL analysis (`codeql.yml`) also run only when their files changed. The `required` job sums up all of them: a skipped job passes, a failed one fails it. A CodeQL analysis fails on an open alert of severity `error` or of security severity high or above. Fix such an alert, or dismiss a false positive on GitHub with its reason (for example "used in tests"): a dismissed alert no longer blocks.
 
 ## Project rules
 
