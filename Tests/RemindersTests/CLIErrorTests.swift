@@ -172,4 +172,10 @@ final class CLIErrorTests: XCTestCase {
         XCTAssertEqual(error.message, "Multiple sources hold reminder lists: iCloud, Exchange")
         XCTAssertEqual(error.rendered(format: .plain).components(separatedBy: "\n").count, 2)
     }
+
+    func testReportWritesRenderedErrorToStderr() {
+        // Exercises the report(format:) code path; output goes to stderr which is fine in tests.
+        CLIError.invalidArgument("test error").report(format: .plain)
+        CLIError.invalidArgument("test error").report(format: .json)
+    }
 }

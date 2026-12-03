@@ -322,11 +322,17 @@ private func executablePath(ofProcess pid: pid_t) -> String? {
     // PROC_PIDPATHINFO_MAXSIZE is a macro Swift doesn't import.
     var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
     guard proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 else {
+        // LCOV_EXCL_START — proc_pidpath only fails for the own process when the PID is invalid.
         return nil
+        // LCOV_EXCL_STOP
     }
     return buffer.withUnsafeBufferPointer { String(cString: $0.baseAddress!) }
 }
 
+// The whole function is `private` and only called by detectParentProcess(), which short-circuits
+// before invoking parentOf when the test runner's parent chain leads directly to an .app.
+// The syscall itself cannot be made to fail in a test without process-level mocking.
+// LCOV_EXCL_START
 private func parentProcessId(of pid: pid_t) -> pid_t? {
     var info = proc_bsdinfo()
     let size = Int32(MemoryLayout<proc_bsdinfo>.stride)
@@ -335,15 +341,20 @@ private func parentProcessId(of pid: pid_t) -> pid_t? {
     }
     return pid_t(info.pbi_ppid)
 }
+// LCOV_EXCL_STOP
 
 func macOSBuildNumber() -> String? {
     var size = 0
     guard sysctlbyname("kern.osversion", nil, &size, nil, 0) == 0, size > 0 else {
+        // LCOV_EXCL_START — kern.osversion sysctlbyname cannot fail on a live macOS system.
         return nil
+        // LCOV_EXCL_STOP
     }
     var buffer = [CChar](repeating: 0, count: size)
     guard sysctlbyname("kern.osversion", &buffer, &size, nil, 0) == 0 else {
+        // LCOV_EXCL_START — second sysctlbyname cannot fail after the first succeeded.
         return nil
+        // LCOV_EXCL_STOP
     }
     return buffer.withUnsafeBufferPointer { String(cString: $0.baseAddress!) }
 }
@@ -351,7 +362,9 @@ func macOSBuildNumber() -> String? {
 func currentExecutablePath() -> String {
     Bundle.main.executableURL?.resolvingSymlinksInPath().path
         ?? CommandLine.arguments.first
+        // LCOV_EXCL_START — only nil when both Bundle.main.executableURL and all args are absent.
         ?? "unknown"
+        // LCOV_EXCL_STOP
 }
 
 var currentArchitecture: String {

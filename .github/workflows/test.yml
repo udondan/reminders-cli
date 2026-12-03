@@ -72,7 +72,7 @@ jobs:
             code:
               - Sources/**
               - Tests/**
-              - .github/scripts/live-test/**
+              - .github/scripts/**
               - .github/workflows/test.yml
               - mise.toml
               - scripts/**
@@ -157,7 +157,8 @@ jobs:
             -instr-profile "$codecov_dir/default.profdata" \
             -ignore-filename-regex '\.build/|Tests/' \
             "$bundle/Contents/MacOS/$(basename "$bundle" .xctest)" \
-            | sed "s|^SF:$GITHUB_WORKSPACE/|SF:|" > lcov-unit.info
+            | sed "s|^SF:$GITHUB_WORKSPACE/|SF:|" > lcov-unit-raw.info
+          python3 .github/scripts/filter-lcov.py lcov-unit-raw.info lcov-unit.info
 
       - name: Keep coverage for the upload job
         uses: actions/upload-artifact@v7
@@ -314,7 +315,9 @@ jobs:
             -instr-profile live.profdata \
             -ignore-filename-regex '\.build/|Tests/' \
             .build/debug/reminders \
-            | sed "s|^SF:$GITHUB_WORKSPACE/|SF:|" > "lcov-live-${{ matrix.os }}.info"
+            | sed "s|^SF:$GITHUB_WORKSPACE/|SF:|" > "lcov-live-${{ matrix.os }}-raw.info"
+          python3 .github/scripts/filter-lcov.py \
+            "lcov-live-${{ matrix.os }}-raw.info" "lcov-live-${{ matrix.os }}.info"
 
       - name: Keep coverage for the upload job
         if: always()
