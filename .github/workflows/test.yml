@@ -72,7 +72,7 @@ jobs:
             code:
               - Sources/**
               - Tests/**
-              - .github/scripts/live-test/**
+              - .github/scripts/**
               - .github/workflows/test.yml
               - mise.toml
               - scripts/**
