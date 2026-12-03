@@ -55,8 +55,10 @@ public enum Priority: String, ExpressibleByArgument {
         case .low: self = .low
         case .medium: self = .medium
         case .high: self = .high
+        // codecov:ignore:start — @unknown default for EKReminderPriority future SDK values.
         @unknown default:
             return nil
+        // codecov:ignore:end
         }
     }
 }
