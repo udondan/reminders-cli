@@ -18,9 +18,9 @@ func calendarComponents(except removedComponents: Set<Calendar.Component> = []) 
 
 private func components(from string: String) -> DateComponents? {
     guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue) else {
-        // codecov:ignore:start — NSDataDetector creation cannot fail on any supported macOS version.
+        // LCOV_EXCL_START — NSDataDetector creation cannot fail on any supported macOS version.
         fatalError("error: failed to create NSDataDetector")
-        // codecov:ignore:end
+        // LCOV_EXCL_STOP
     }
 
     let range = NSRange(string.startIndex..<string.endIndex, in: string)
@@ -34,9 +34,9 @@ private func components(from string: String) -> DateComponents? {
     if match.responds(to: NSSelectorFromString("timeIsSignificant")) {
         includeTime = match.value(forKey: "timeIsSignificant") as? Bool ?? true
     } else {
-        // codecov:ignore:start — timeIsSignificant has been available since macOS 10.0.
+        // LCOV_EXCL_START — timeIsSignificant has been available since macOS 10.0.
         print("warning: timeIsSignificant is unavailable, please report it at github.com/udondan/reminders-cli/issues")
-        // codecov:ignore:end
+        // LCOV_EXCL_STOP
     }
 
     var zonedCalendar = calendar
@@ -62,9 +62,9 @@ func weekendComponents(from string: String, now: Date = Date(), calendar: Calend
         return nil
     }
     guard let start = weekend?.start else {
-        // codecov:ignore:start — nextWeekend(startingAfter:) always returns a result for standard calendars.
+        // LCOV_EXCL_START — nextWeekend(startingAfter:) always returns a result for standard calendars.
         return nil
-        // codecov:ignore:end
+        // LCOV_EXCL_STOP
     }
     // During a weekend, "this weekend" is today rather than its already passed first day.
     let day = max(start, calendar.startOfDay(for: now))

@@ -199,9 +199,9 @@ public struct CLIError: Error, Equatable, Encodable {
             guard let data = try? encoder.encode(ErrorEnvelope(error: self)),
                 let json = String(data: data, encoding: .utf8)
             else {
-                // codecov:ignore:start — encoding three strings into JSON cannot realistically fail.
+                // LCOV_EXCL_START — encoding three strings into JSON cannot realistically fail.
                 return "{\"error\":{\"code\":\"\(code.rawValue)\",\"message\":\"\(message)\"}}"
-                // codecov:ignore:end
+                // LCOV_EXCL_STOP
             }
             return json
         }
