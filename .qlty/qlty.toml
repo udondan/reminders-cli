@@ -62,7 +62,7 @@ name = "default"
 default = true
 
 # Security linters that no job in lint.yml runs. SwiftLint, actionlint, shellcheck,
-# yamllint and markdownlint already run there.
+# shfmt, yamllint and markdownlint already run there.
 
 # GitHub Actions workflows
 [[plugin]]

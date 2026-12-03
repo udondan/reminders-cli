@@ -56,6 +56,7 @@ lychee --config lychee.toml README.md AGENTS.md 'skills/**/*.md'
 yamllint --strict .
 actionlint
 git ls-files -z '*.sh' | xargs -0 shellcheck
+git ls-files -z '*.sh' | xargs -0 shfmt -i 2 -ci -d
 git ls-files -z '*.json' '*.resolved' | xargs -0 -n1 jq empty
 qlty check --all
 qlty smells --all

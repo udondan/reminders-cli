@@ -136,10 +136,15 @@ jobs:
 
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
-          install_args: shellcheck
+          install_args: shellcheck shfmt
 
       - name: shellcheck
         run: git ls-files -z '*.sh' | xargs -0 shellcheck
+
+      # -i 2 -ci match the scripts' two-space, indented-case style; -d fails on any file that isn't
+      # formatted that way. complete-zsh.zsh is left out: shfmt has no zsh dialect.
+      - name: shfmt
+        run: git ls-files -z '*.sh' | xargs -0 shfmt -i 2 -ci -d
 
   json:
     if: inputs.json

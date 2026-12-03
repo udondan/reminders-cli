@@ -7,7 +7,7 @@ executable=reminders
 archive="$executable.tar.gz"
 bin_path=$(swift build --configuration release --arch arm64 --arch x86_64 --show-bin-path)
 
-"$bin_path/$executable" --generate-completion-script zsh > _reminders
+"$bin_path/$executable" --generate-completion-script zsh >_reminders
 tar -pvczf "$archive" _reminders -C "$bin_path" "$executable"
 # Unpack once to check the archive and print the checksums of the archive and the binary in it.
 tar -zxvf "$archive"

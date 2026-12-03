@@ -27,18 +27,18 @@ cd "$work"
 "$binary" --generate-completion-script fish >reminders.fish
 
 fail() {
-    echo "FAIL: $*" >&2
-    exit 1
+  echo "FAIL: $*" >&2
+  exit 1
 }
 
 # check <shell> <completed name>
 check() {
-    [ "$2" = "$name" ] || fail "$1 list name completion: expected [$name], got [$2]"
-    [ ! -e zz-marker ] || fail "$1 list name completion ran a command from the list name"
-    echo "$1: ok"
+  [ "$2" = "$name" ] || fail "$1 list name completion: expected [$name], got [$2]"
+  [ ! -e zz-marker ] || fail "$1 list name completion ran a command from the list name"
+  echo "$1: ok"
 }
 
 check bash "$("$brew_bin/bash" "$here/complete-bash.sh" "$prefix")"
 check zsh "$(zsh -f "$here/complete-zsh.zsh" "$prefix")"
 check fish "$("$brew_bin/fish" --no-config -c \
-    "source reminders.fish; complete -C 'reminders show $prefix'")"
+  "source reminders.fish; complete -C 'reminders show $prefix'")"
