@@ -63,10 +63,11 @@ mode = "block"
 name = "default"
 default = true
 
-# Every linter runs through qlty, except lychee and jq (see lint.yml).
+# Every linter runs through qlty. lint.yml also runs lychee and jq, plus SwiftLint and actionlint
+# for the reasons given at their plugins.
 
-# GitHub Actions workflows, configured in .github/actionlint.yaml. Runs shellcheck over
-# every `run:` block when shellcheck is installed, which qlty's shellcheck plugin provides.
+# GitHub Actions workflows, configured in .github/actionlint.yaml. qlty runs it without shellcheck,
+# so the `actions` job of lint.yml also runs actionlint to shellcheck the `run:` blocks.
 [[plugin]]
 name = "actionlint"
 
@@ -77,7 +78,8 @@ name = "ruff"
 [[plugin]]
 name = "bandit"
 
-# Swift, configured in .swiftlint.yml
+# Swift, configured in .swiftlint.yml. The plugin only supports macOS, so it only runs locally there;
+# the `swift` job of lint.yml runs SwiftLint in CI.
 [[plugin]]
 name = "swiftlint"
 

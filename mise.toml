@@ -4,6 +4,7 @@ actionlint = "1.7.12"
 lychee = "0.24.2"
 # actionlint runs shellcheck over every `run:` block; the runner's own is older.
 shellcheck = "0.11.0"
+swiftlint = "0.65.1"
 
 [tasks.build-release]
 description = "Build the universal arm64/x86_64 release binary"

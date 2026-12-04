@@ -10,6 +10,10 @@ on:
         description: Run the markdown-links job
         type: boolean
         default: true
+      swift:
+        description: Run the swift job
+        type: boolean
+        default: true
       actions:
         description: Run the actions job
         type: boolean
@@ -22,7 +26,7 @@ on:
 permissions:
   contents: read
 
-# SwiftLint, shellcheck, shfmt, yamllint and markdownlint run in the qlty job (plugins of .qlty/qlty.toml).
+# shellcheck, shfmt, yamllint, markdownlint, ruff and bandit run in the qlty job (plugins of .qlty/qlty.toml).
 # The other linters are their own jobs. Their versions are in mise.toml, where Renovate updates them,
 # and each job installs only the ones it runs.
 jobs:
@@ -51,6 +55,25 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: lychee --config lychee.toml --no-progress README.md AGENTS.md 'skills/**/*.md'
 
+  # qlty's swiftlint plugin only supports macOS and is skipped on this Linux runner, so CI runs SwiftLint here.
+  swift:
+    if: inputs.swift
+    # The Linux build of SwiftLint links against libxml2.so.2, which Ubuntu
+    # 26.04 (now ubuntu-latest) no longer ships.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          install_args: swiftlint
+
+      - name: SwiftLint
+        run: swiftlint lint --strict --reporter github-actions-logging
+
+  # qlty's actionlint plugin runs without shellcheck, so this job stays to shellcheck the `run:` blocks too.
   actions:
     if: inputs.actions
     runs-on: ubuntu-latest
@@ -82,9 +105,7 @@ jobs:
   # The linter plugins of .qlty/qlty.toml, and code smells (complexity, duplication). Git-aware: only smells
   # introduced by the PR compared to main fail the job.
   qlty:
-    # The Linux build of SwiftLint links against libxml2.so.2, which Ubuntu
-    # 26.04 (now ubuntu-latest) no longer ships.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7

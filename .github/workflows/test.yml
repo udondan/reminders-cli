@@ -55,6 +55,7 @@ jobs:
       codeql-swift: ${{ steps.filter.outputs.codeql-swift }}
       codeql-actions: ${{ steps.filter.outputs.codeql-actions }}
       markdown-links: ${{ steps.filter.outputs.markdown-links }}
+      swift: ${{ steps.filter.outputs.swift }}
       actions: ${{ steps.filter.outputs.actions }}
       json: ${{ steps.filter.outputs.json }}
     steps:
@@ -94,6 +95,11 @@ jobs:
               - AGENTS.md
               - skills/**/*.md
               - lychee.toml
+              - mise.toml
+              - .github/workflows/lint.yml
+            swift:
+              - '**/*.swift'
+              - .swiftlint.yml
               - mise.toml
               - .github/workflows/lint.yml
             actions:
@@ -337,6 +343,7 @@ jobs:
     uses: $/.github/workflows/lint.yml
     with:
       markdown-links: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.markdown-links == 'true' }}
+      swift: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.swift == 'true' }}
       actions: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.actions == 'true' }}
       json: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.json == 'true' }}
     permissions:
