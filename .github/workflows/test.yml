@@ -54,12 +54,8 @@ jobs:
       skill: ${{ steps.filter.outputs.skill }}
       codeql-swift: ${{ steps.filter.outputs.codeql-swift }}
       codeql-actions: ${{ steps.filter.outputs.codeql-actions }}
-      markdown: ${{ steps.filter.outputs.markdown }}
       markdown-links: ${{ steps.filter.outputs.markdown-links }}
-      swift: ${{ steps.filter.outputs.swift }}
-      yaml: ${{ steps.filter.outputs.yaml }}
       actions: ${{ steps.filter.outputs.actions }}
-      shell: ${{ steps.filter.outputs.shell }}
       json: ${{ steps.filter.outputs.json }}
     steps:
       - name: Check turn
@@ -93,10 +89,6 @@ jobs:
               - Sources/RemindersLibrary/EKReminder+Encodable.swift
               - .github/scripts/check-skill-json-fields.sh
               - .github/workflows/test.yml
-            markdown:
-              - '**/*.md'
-              - .markdownlint-cli2.yaml
-              - .github/workflows/lint.yml
             markdown-links:
               - README.md
               - AGENTS.md
@@ -104,23 +96,10 @@ jobs:
               - lychee.toml
               - mise.toml
               - .github/workflows/lint.yml
-            swift:
-              - '**/*.swift'
-              - .swiftlint.yml
-              - mise.toml
-              - .github/workflows/lint.yml
-            yaml:
-              - '**/*.yml'
-              - '**/*.yaml'
-              - mise.toml
             actions:
               - .github/workflows/**
               - .github/actionlint.yaml
               - mise.toml
-            shell:
-              - '**/*.sh'
-              - mise.toml
-              - .github/workflows/lint.yml
             json:
               - '**/*.json'
               - '**/*.resolved'
@@ -357,12 +336,8 @@ jobs:
       && needs.changes.result != 'failure' && needs.changes.result != 'cancelled' }}
     uses: $/.github/workflows/lint.yml
     with:
-      markdown: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.markdown == 'true' }}
       markdown-links: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.markdown-links == 'true' }}
-      swift: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.swift == 'true' }}
-      yaml: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.yaml == 'true' }}
       actions: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.actions == 'true' }}
-      shell: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.shell == 'true' }}
       json: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.json == 'true' }}
     permissions:
       contents: read

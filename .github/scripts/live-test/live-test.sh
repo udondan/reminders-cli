@@ -11,37 +11,37 @@
 set -euo pipefail
 
 if [ "${GITHUB_ACTIONS:-}" != "true" ]; then
-  echo "live-test.sh only runs on a GitHub Actions runner. Refusing." >&2
-  exit 1
+	echo "live-test.sh only runs on a GitHub Actions runner. Refusing." >&2
+	exit 1
 fi
 
 binary="$1"
 
 # Kill any command that hangs, e.g. on an access prompt nobody can answer.
 run() {
-  perl -e 'alarm shift; exec @ARGV' 60 "$binary" "$@"
+	perl -e 'alarm shift; exec @ARGV' 60 "$binary" "$@"
 }
 
 fail() {
-  echo "FAIL: $*" >&2
-  exit 1
+	echo "FAIL: $*" >&2
+	exit 1
 }
 
 # assert_eq <what> <expected> <actual>
 assert_eq() {
-  [ "$2" = "$3" ] || fail "$1: expected [$2], got [$3]"
+	[ "$2" = "$3" ] || fail "$1: expected [$2], got [$3]"
 }
 
 list_id=""
 other_id=""
 completion_id=""
 cleanup() {
-  for leftover in "$list_id" "$other_id" "$completion_id"; do
-    if [ -n "$leftover" ]; then
-      echo "--- cleanup: delete-list $leftover"
-      run delete-list "$leftover" --confirm --format json || true
-    fi
-  done
+	for leftover in "$list_id" "$other_id" "$completion_id"; do
+		if [ -n "$leftover" ]; then
+			echo "--- cleanup: delete-list $leftover"
+			run delete-list "$leftover" --confirm --format json || true
+		fi
+	done
 }
 trap cleanup EXIT
 
@@ -51,20 +51,20 @@ jqr() { jq -r "$1"; }
 name="zz-cli-ci-$(uuidgen)"
 echo "--- new-list $name"
 if ! created=$(run new-list "$name" --format json 2>new-list.err); then
-  cat new-list.err >&2
-  grep -q '"no_sources"' new-list.err && exit 20
-  fail "new-list"
+	cat new-list.err >&2
+	grep -q '"no_sources"' new-list.err && exit 20
+	fail "new-list"
 fi
 echo "$created"
 list_id=$(jqr .calendarIdentifier <<<"$created")
 if [ -z "$list_id" ] || [ "$list_id" = null ]; then
-  fail "new-list returned no calendarIdentifier"
+	fail "new-list returned no calendarIdentifier"
 fi
 
 # --- add: due date, notes, priority, weekly repeat --------------------------
 echo "--- add"
 added=$(run add --due-date "2026-09-20 09:00" --notes "buy soil" --priority high \
-  --repeat weekly --repeat-on "mon,thu" --format json "$list_id" "Water plants")
+	--repeat weekly --repeat-on "mon,thu" --format json "$list_id" "Water plants")
 echo "$added"
 id=$(jqr .externalId <<<"$added")
 assert_eq "add list" "$list_id" "$(jqr .listId <<<"$added")"
@@ -147,33 +147,33 @@ echo "--- show-all / today / show-lists"
 run show-all --list "$list_id" --format json | jq -e 'length >= 1' >/dev/null || fail "show-all"
 run show-all --list "$list_id" --format pretty | grep -q "Water the plants" || fail "show-all pretty"
 run show-lists --format json | jq -e --arg id "$list_id" 'any(.[]; .calendarIdentifier == $id)' \
-  >/dev/null || fail "show-lists missing test list"
+	>/dev/null || fail "show-lists missing test list"
 
 # --- listings: plain, sorted, the shortcuts, show-lists options ---------------
 echo "--- listings"
 run show-all --list "$list_id" --sort due-date --format plain | grep -q "Water the plants" ||
-  fail "sorted plain show-all"
+	fail "sorted plain show-all"
 run show "$list_id" --sort priority --sort-order descending --format json | jq -e 'length == 3' >/dev/null ||
-  fail "sorted show"
+	fail "sorted show"
 # The test reminders are due in September 2026, so they're overdue by now. Only the shape is
 # checked, so the result doesn't depend on today's date.
 for shortcut in today overdue upcoming; do
-  run "$shortcut" --list "$list_id" --format json | jq -e 'type == "array"' >/dev/null || fail "$shortcut"
+	run "$shortcut" --list "$list_id" --format json | jq -e 'type == "array"' >/dev/null || fail "$shortcut"
 done
 run show-lists | grep -qF "$name" || fail "plain show-lists missing test list"
 run show-lists --include-completed --sort name --format json |
-  jq -e --arg id "$list_id" 'any(.[]; .calendarIdentifier == $id and .completedCount == 0)' >/dev/null ||
-  fail "show-lists --include-completed"
+	jq -e --arg id "$list_id" 'any(.[]; .calendarIdentifier == $id and .completedCount == 0)' >/dev/null ||
+	fail "show-lists --include-completed"
 assert_eq "show-all --only-completed" "0" \
-  "$(run show-all --list "$list_id" --only-completed --format json | jq length)"
+	"$(run show-all --list "$list_id" --only-completed --format json | jq length)"
 assert_eq "show-all --include-completed" "3" \
-  "$(run show-all --list "$list_id" --include-completed --format json | jq length)"
+	"$(run show-all --list "$list_id" --include-completed --format json | jq length)"
 assert_eq "show --only-completed" "0" "$(run show "$list_id" --only-completed --format json | jq length)"
 assert_eq "show-all --search" "1" \
-  "$(run show-all --list "$list_id" --search "plants" --format json | jq length)"
+	"$(run show-all --list "$list_id" --search "plants" --format json | jq length)"
 # A list without any match is left out of the pretty view.
 run show-all --list "$list_id" --search "zz-no-match" --format pretty | grep -qF "$name" &&
-  fail "pretty show-all lists a list without matches"
+	fail "pretty show-all lists a list without matches"
 set +e
 run show-all --list "zz-no-such-list-$(uuidgen)" --format json 2>nolist.err
 set -e
@@ -184,9 +184,9 @@ run show-lists --default-only --format json >default.out 2>default.err
 code=$?
 set -e
 if [ "$code" = 0 ]; then
-  jq -e 'length == 1' default.out >/dev/null || fail "show-lists --default-only"
+	jq -e 'length == 1' default.out >/dev/null || fail "show-lists --default-only"
 else
-  grep -q '"no_default_list"' default.err || fail "show-lists --default-only: unexpected error"
+	grep -q '"no_default_list"' default.err || fail "show-lists --default-only: unexpected error"
 fi
 
 # --- doctor and shell completion --------------------------------------------
@@ -220,11 +220,11 @@ other_id=$(run show-lists --format json | jq -r --arg n "$other_name" '.[] | sel
 [ -n "$other_id" ] || fail "second list not found"
 
 assert_eq "plain add" "Added reminder 'Plain' to list '$name'" \
-  "$(run add --due-date "2026-09-22 08:00" "$list_id" "Plain")"
+	"$(run add --due-date "2026-09-22 08:00" "$list_id" "Plain")"
 plain_id=$(run show "$list_id" --format json | jq -r '.[] | select(.title == "Plain") | .externalId')
 assert_eq "plain edit" "Updated reminder 'Plain text'" "$(run edit "$list_id" "$plain_id" "Plain text")"
 assert_eq "plain postpone" "Postponed reminder 'Plain text'" \
-  "$(run postpone "$list_id" "$plain_id" "2026-09-23 08:00")"
+	"$(run postpone "$list_id" "$plain_id" "2026-09-23 08:00")"
 assert_eq "plain complete" "Completed 'Plain text'" "$(run complete "$list_id" "$plain_id")"
 assert_eq "plain uncomplete" "Uncompleted 'Plain text'" "$(run uncomplete "$list_id" "$plain_id")"
 
@@ -234,7 +234,7 @@ assert_eq "moved to list" "$other_id" "$(jqr .listId <<<"$moved")"
 moved_id=$(jqr .externalId <<<"$moved")
 assert_eq "plain delete" "Deleted 'Plain text'" "$(run delete "$other_id" "$moved_id")"
 assert_eq "plain delete-list" "Deleted list '$other_name' (0 reminders)" \
-  "$(run delete-list "$other_id" --confirm)"
+	"$(run delete-list "$other_id" --confirm)"
 other_id=""
 
 # --- delete: single, then batch ---------------------------------------------
@@ -256,7 +256,7 @@ grep -q '"confirmation_required"' refuse.err || fail "expected confirmation_requ
 echo "--- delete-list --confirm"
 run delete-list "$list_id" --confirm --format json
 if run show-lists --format json | jq -e --arg id "$list_id" 'any(.[]; .calendarIdentifier == $id)' >/dev/null; then
-  fail "list still exists after delete-list --confirm"
+	fail "list still exists after delete-list --confirm"
 fi
 list_id=""
 
