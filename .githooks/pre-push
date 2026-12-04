@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Runs the link check of CI before a push. It needs the network, so it does not
+# belong in the pre-commit hook. Install with `mise run hooks`.
+set -euo pipefail
+
+if ! command -v mise >/dev/null; then
+	echo "mise is not installed, see https://mise.jdx.dev" >&2
+	exit 1
+fi
+
+if ! mise exec -- lychee --version >/dev/null 2>&1; then
+	echo "the tools of mise.toml are not installed, run: mise install" >&2
+	exit 1
+fi
+
+# Like the markdown-links job of lint.yml.
+mise exec -- lychee --config lychee.toml --no-progress README.md AGENTS.md 'skills/**/*.md'

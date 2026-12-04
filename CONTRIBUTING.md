@@ -2,7 +2,24 @@
 
 ## Setup
 
-You need macOS 14 or later with a recent Xcode. The build tasks run with [mise](https://mise.jdx.dev) (`mise tasks` lists them). For the linters, `mise install` installs the versions of `mise.toml` that CI uses (actionlint, lychee, shellcheck, swiftlint). [qlty](https://docs.qlty.sh/cli/quickstart) and `jq` are installed on their own, and qlty installs its linters itself.
+You need macOS 14 or later with a recent Xcode, plus:
+
+- [mise](https://mise.jdx.dev), which runs the tasks (`mise tasks` lists them). `mise install` installs the versions of `mise.toml` that CI uses (actionlint, lychee, shellcheck, swiftlint).
+- [qlty](https://docs.qlty.sh/cli/quickstart), which installs its linters itself.
+- [jq](https://jqlang.org/download/).
+
+Then install the git hooks once:
+
+```sh
+mise run hooks
+```
+
+This links every script of `.githooks` into the hooks directory shared by all worktrees. The hooks check locally what CI checks, so never skip them with `--no-verify`:
+
+- `pre-commit` runs `swiftlint lint --strict`, the jq syntax check of the JSON files, `.github/scripts/check-skill-json-fields.sh`, `qlty check --all` and the qlty smells gate (fails on code smells that are new compared to `origin/main`). When the commit changes `.github/` or `mise.toml`, it also runs `actionlint` with shellcheck. zizmor is not run on its own: qlty runs it as a plugin.
+- `pre-push` runs `lychee` over the README, `AGENTS.md` and the skill docs. It needs the network, so it is not part of the commit.
+
+Build and test:
 
 ```sh
 swift build -Xswiftc -warnings-as-errors
@@ -47,7 +64,7 @@ The first command asks for Reminders access for the app you run it from. `swift 
 
 ## Lint
 
-CI runs all linters, all blocking. Run them locally before you open a pull request:
+CI runs all linters, all blocking. The git hooks (see Setup) run the fast ones on every commit and the link check on every push. To run them by hand:
 
 ```sh
 qlty check --all
