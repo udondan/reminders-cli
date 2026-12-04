@@ -19,6 +19,20 @@ description = "Build the release tarball reminders.tar.gz as published on GitHub
 depends = ["build-release"]
 run = "scripts/package.sh"
 
+[tasks.hooks]
+description = "Install the git hooks from .githooks as symlinks"
+# The hooks directory is shared by all worktrees; the links point to the main
+# checkout's copies of the scripts.
+run = """
+hooks="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
+mkdir -p "$hooks"
+for path in .githooks/*; do
+  hook="$(basename "$path")"
+  ln -sf "../../.githooks/$hook" "$hooks/$hook"
+  echo "installed $hooks/$hook"
+done
+"""
+
 [tasks.clean]
 description = "Remove the release tarball and the build output"
 run = [
