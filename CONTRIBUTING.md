@@ -2,7 +2,7 @@
 
 ## Setup
 
-You need macOS 14 or later with a recent Xcode. The build tasks run with [mise](https://mise.jdx.dev) (`mise tasks` lists them). For the linters, `mise install` installs the versions of `mise.toml` that CI uses. [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2), [qlty](https://docs.qlty.sh/cli/quickstart) and `jq` are installed on their own.
+You need macOS 14 or later with a recent Xcode. The build tasks run with [mise](https://mise.jdx.dev) (`mise tasks` lists them). For the linters, `mise install` installs the versions of `mise.toml` that CI uses (actionlint, lychee, shellcheck, swiftlint). [qlty](https://docs.qlty.sh/cli/quickstart) and `jq` are installed on their own, and qlty installs its linters itself.
 
 ```sh
 swift build -Xswiftc -warnings-as-errors
@@ -47,22 +47,18 @@ The first command asks for Reminders access for the app you run it from. `swift 
 
 ## Lint
 
-CI runs one job per linter, all blocking. Run them locally before you open a pull request:
+CI runs all linters, all blocking. Run them locally before you open a pull request:
 
 ```sh
-swiftlint lint --strict
-markdownlint-cli2
-lychee --config lychee.toml README.md AGENTS.md 'skills/**/*.md'
-yamllint --strict .
-actionlint
-git ls-files -z '*.sh' | xargs -0 shellcheck
-git ls-files -z '*.sh' | xargs -0 shfmt -i 2 -ci -d
-git ls-files -z '*.json' '*.resolved' | xargs -0 -n1 jq empty
 qlty check --all
 qlty smells --all
+swiftlint lint --strict
+lychee --config lychee.toml README.md AGENTS.md 'skills/**/*.md'
+actionlint
+git ls-files -z '*.json' '*.resolved' | xargs -0 -n1 jq empty
 ```
 
-`qlty check` runs the security plugins of `.qlty/qlty.toml` (workflow checks, secret scanners and a check for `TODO`/`NOTE`/`FIXME` comments). On a pull request, CI fails on code smells (complexity, duplication) that are new compared to main.
+`qlty check` runs the plugins of `.qlty/qlty.toml`: SwiftLint (`.swiftlint.yml`), shellcheck, shfmt, yamllint (`.yamllint.yml`), markdownlint (`.markdownlint.yaml`), the workflow checks, secret scanners and a check for `TODO`/`NOTE`/`FIXME` comments. qlty's SwiftLint plugin only runs on macOS, so CI runs `swiftlint lint --strict` in its own job; qlty's actionlint runs without shellcheck, so CI also runs `actionlint` in its own job. `qlty check --all --filter <plugin>` runs one of them, and `qlty fmt --all` reformats the shell scripts (shfmt, with tabs). The zsh completion script is not checked: shfmt has no zsh dialect. On a pull request, CI fails on code smells (complexity, duplication) that are new compared to main.
 
 Fix a finding instead of disabling its rule. A rule is only disabled or tuned in the linter's config where it conflicts with a deliberate pattern of the project, with the reason next to it. A single exception is a `// swiftlint:disable:next <rule>` with a comment saying why. Split code that trips a smell instead of suppressing it. A qlty finding that is intended is ignored in `.qlty/qlty.toml` with a `[[triage]]` entry narrowed to the rule and file, with the reason next to it.
 

@@ -6,10 +6,6 @@ on:
   # Each input runs one linter. test.yml turns off those whose files the pull request doesn't change.
   workflow_call:
     inputs:
-      markdown:
-        description: Run the markdown job
-        type: boolean
-        default: true
       markdown-links:
         description: Run the markdown-links job
         type: boolean
@@ -18,16 +14,8 @@ on:
         description: Run the swift job
         type: boolean
         default: true
-      yaml:
-        description: Run the yaml job
-        type: boolean
-        default: true
       actions:
         description: Run the actions job
-        type: boolean
-        default: true
-      shell:
-        description: Run the shell job
         type: boolean
         default: true
       json:
@@ -38,20 +26,10 @@ on:
 permissions:
   contents: read
 
-# Each linter is its own job so a failure names the file type. The linters' versions are in mise.toml, where
-# Renovate updates them, and each job installs only the ones it runs.
+# shellcheck, shfmt, yamllint, markdownlint, ruff and bandit run in the qlty job (plugins of .qlty/qlty.toml).
+# The other linters are their own jobs. Their versions are in mise.toml, where Renovate updates them,
+# and each job installs only the ones it runs.
 jobs:
-  markdown:
-    if: inputs.markdown
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      # Files and rules come from .markdownlint-cli2.yaml, whose globs add to the action's default of the root files.
-      - uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
-
   markdown-links:
     if: inputs.markdown-links
     runs-on: ubuntu-latest
@@ -77,6 +55,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: lychee --config lychee.toml --no-progress README.md AGENTS.md 'skills/**/*.md'
 
+  # qlty's swiftlint plugin only supports macOS and is skipped on this Linux runner, so CI runs SwiftLint here.
   swift:
     if: inputs.swift
     # The Linux build of SwiftLint links against libxml2.so.2, which Ubuntu
@@ -94,22 +73,7 @@ jobs:
       - name: SwiftLint
         run: swiftlint lint --strict --reporter github-actions-logging
 
-  yaml:
-    if: inputs.yaml
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
-        with:
-          install_args: pypi:yamllint
-
-      # Files and rules come from .yamllint.yml.
-      - name: yamllint
-        run: yamllint --strict --format github .
-
+  # qlty's actionlint plugin runs without shellcheck, so this job stays to shellcheck the `run:` blocks too.
   actions:
     if: inputs.actions
     runs-on: ubuntu-latest
@@ -126,26 +90,6 @@ jobs:
       - name: actionlint
         run: actionlint
 
-  shell:
-    if: inputs.shell
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
-        with:
-          install_args: shellcheck shfmt
-
-      - name: shellcheck
-        run: git ls-files -z '*.sh' | xargs -0 shellcheck
-
-      # -i 2 -ci match the scripts' two-space, indented-case style; -d fails on any file that isn't
-      # formatted that way. complete-zsh.zsh is left out: shfmt has no zsh dialect.
-      - name: shfmt
-        run: git ls-files -z '*.sh' | xargs -0 shfmt -i 2 -ci -d
-
   json:
     if: inputs.json
     runs-on: ubuntu-latest
@@ -158,11 +102,11 @@ jobs:
       - name: jq
         run: git ls-files -z '*.json' '*.resolved' | xargs -0 -n1 jq empty
 
-  # The security plugins of .qlty/qlty.toml, and code smells (complexity, duplication). Git-aware: only smells
+  # The linter plugins of .qlty/qlty.toml, and code smells (complexity, duplication). Git-aware: only smells
   # introduced by the PR compared to main fail the job.
   qlty:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
