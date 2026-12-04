@@ -4,6 +4,7 @@ LCOV_EXCL_LINE, or within LCOV_EXCL_START / LCOV_EXCL_STOP blocks.
 
 Usage: filter-lcov.py <input.info> <output.info>
 """
+
 import sys
 
 

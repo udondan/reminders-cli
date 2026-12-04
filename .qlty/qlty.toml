@@ -63,8 +63,19 @@ mode = "block"
 name = "default"
 default = true
 
-# Every linter runs through qlty, except actionlint (job `actions` of lint.yml),
-# lychee and jq (see lint.yml).
+# Every linter runs through qlty, except lychee and jq (see lint.yml).
+
+# GitHub Actions workflows, configured in .github/actionlint.yaml. Runs shellcheck over
+# every `run:` block when shellcheck is installed, which qlty's shellcheck plugin provides.
+[[plugin]]
+name = "actionlint"
+
+# Python (.github/scripts/filter-lcov.py). ruff formats too, since nothing else does.
+[[plugin]]
+name = "ruff"
+
+[[plugin]]
+name = "bandit"
 
 # Swift, configured in .swiftlint.yml
 [[plugin]]
