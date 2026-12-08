@@ -38,8 +38,10 @@ jobs:
   # still a draft. Draft releases never trigger `release` events, therefore
   # the publish workflow is called from here instead.
   publish:
-    needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
+    # Waits for the merged release notes, so the release isn't published with the repeated entries.
+    # It still runs when merging them failed: publishing the release matters more than the notes.
+    needs: [release-please, release-notes]
+    if: ${{ !cancelled() && needs.release-please.outputs.release_created == 'true' }}
     permissions:
       contents: write
     uses: $/.github/workflows/publish.yml
