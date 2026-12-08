@@ -3,8 +3,8 @@
 # instead of on the pull request: SwiftLint, the jq syntax check of the JSON
 # files, the skill JSON field check, qlty (linters and the new-smells gate)
 # and, when the commit changes .github/ or mise.toml, actionlint with
-# shellcheck. zizmor is not pinned in mise.toml; CI runs it as a qlty plugin,
-# so `qlty check --all` covers it. Install with `mise run hooks`.
+# its shellcheck integration. zizmor is not pinned in mise.toml; CI runs it as
+# a qlty plugin, so `qlty check --all` covers it. Install with `mise run hooks`.
 set -euo pipefail
 
 require() {
