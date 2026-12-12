@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Runs the fast checks of CI before a commit, so findings show up locally
+# instead of on the pull request: SwiftLint, the jq syntax check of the JSON
+# files, the skill JSON field check, qlty (linters and the new-smells gate)
+# and, when the commit changes .github/ or mise.toml, actionlint with
+# its shellcheck integration. zizmor is not pinned in mise.toml; CI runs it as
+# a qlty plugin, so `qlty check --all` covers it. Install with `mise run hooks`.
+set -euo pipefail
+
+require() {
+	if ! command -v "$1" >/dev/null; then
+		echo "$1 is not installed, see $2" >&2
+		exit 1
+	fi
+}
+
+require mise https://mise.jdx.dev
+require qlty https://docs.qlty.sh/cli/quickstart
+require jq https://jqlang.org/download/
+
+# The versions of mise.toml, as in CI. `mise install` installs them.
+if ! mise exec -- swiftlint version >/dev/null 2>&1; then
+	echo "the tools of mise.toml are not installed, run: mise install" >&2
+	exit 1
+fi
+
+mise exec -- swiftlint lint --strict --quiet
+
+# Syntax only, like the json job of lint.yml.
+git ls-files -z '*.json' '*.resolved' | xargs -0 -n1 jq empty
+
+bash .github/scripts/check-skill-json-fields.sh
+
+qlty check --all
+
+# Like CI: only smells that are new compared to main block the commit.
+upstream=origin/main
+smells=$(qlty smells --upstream "$upstream" --json --quiet 2>/dev/null | jq length)
+if [ "$smells" -gt 0 ]; then
+	qlty smells --upstream "$upstream" --no-snippets
+	echo "qlty found $smells new code smell(s) compared to $upstream" >&2
+	exit 1
+fi
+
+# Like the actions job of lint.yml, when the commit changes the workflows.
+if git diff --cached --name-only | grep -qE '^\.github/|^mise\.toml$'; then
+	mise exec -- actionlint
+fi
