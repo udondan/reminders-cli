@@ -133,11 +133,11 @@ match.rules = ["checkov:CKV_GHA_7"]
 match.file_patterns = [".github/workflows/publish.yml"]
 set.ignored = true
 
-# The pr input of the manual dispatch lets a Codex review status be rechecked for a
-# given pull request number (see the workflow_dispatch block in codex-review.yml).
+# The pull-request input of the manual dispatch lets the review-loop gate be rerun for a
+# given pull request number (see the workflow_dispatch block in review-loop-gate.yml).
 [[triage]]
 match.rules = ["checkov:CKV_GHA_7"]
-match.file_patterns = [".github/workflows/codex-review.yml"]
+match.file_patterns = [".github/workflows/review-loop-gate.yml"]
 set.ignored = true
 
 # The NOTE in testTonight explains why the test only asserts "evening, on the hour"; it's not an
