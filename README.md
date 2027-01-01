@@ -1,5 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/udondan/reminders-cli/main/docs/banner-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/udondan/reminders-cli/main/docs/banner-light.webp">
   <img alt="reminders-cli: Apple Reminders. In your terminal." src="https://raw.githubusercontent.com/udondan/reminders-cli/main/docs/banner-light.webp">
 </picture>
 
